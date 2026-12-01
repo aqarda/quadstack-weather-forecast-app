@@ -7,7 +7,7 @@ import { DailyForecast } from "@/components/home/daily-forecast";
 import { HomeSkeleton } from "@/components/home/home-skeleton";
 import { HourlyForecast } from "@/components/home/hourly-forecast";
 import { Icon } from "@/components/icon";
-import { StatusMessage } from "@/components/status-message";
+import { MessageView, OfflineView } from "@/components/state-views";
 import { useSelectedCity } from "@/state/selected-city";
 import { minTouch, spacing, typography, useThemeColors } from "@/theme";
 import { formatClockTime } from "@/weather/format";
@@ -16,10 +16,9 @@ import { useForecast, type ForecastState } from "@/weather/use-forecast";
 const openCitySearch = () => router.navigate("/locations/city-search", { withAnchor: true });
 
 /**
- * The Home tab. It shows the weather for the selected city (Figma home-01-loaded),
- * blank cards while it loads (home-02-loading), and a message with "Try it again"
- * when there's no internet or the weather can't be loaded (home-05 and home-06).
- * Pulling down on the screen loads the weather again.
+ * Home tab. Shows the weather for the selected city, blank cards while it loads,
+ * and a message with "Try it again" when there's no internet or no weather.
+ * Pull down to load it again.
  */
 export default function HomeScreen() {
   const colors = useThemeColors();
@@ -32,7 +31,7 @@ export default function HomeScreen() {
         contentContainerStyle={[styles.content, state.status === "error" && styles.centered]}
         refreshControl={
           <RefreshControl
-            // The spinner only shows while we already have weather on screen. Otherwise the blank cards show instead.
+            // Spinner only shows when weather is already on screen, otherwise the blank cards show
             refreshing={state.status === "success" && state.refreshing}
             onRefresh={state.refresh}
             colors={[colors.primary]}
@@ -42,21 +41,16 @@ export default function HomeScreen() {
         }
       >
         {state.status === "error" ? (
-          // The error mockups don't have the city header, just the message in the middle.
+          // No city header on the error screens, just the message
           state.error.kind === "offline" ? (
-            <StatusMessage
-              icon="alert-circle"
-              title="No internet connection"
-              message="Check your Wi-Fi or mobile data, then try it again."
-              action={{ label: "Try it again", onPress: state.refresh }}
-            />
+            <OfflineView onRetry={state.refresh} />
           ) : (
-            <StatusMessage
-              icon="alert-circle"
+            <MessageView
+              icon="alert-circle-filled"
               title="Weather unavailable"
               message={`SkyCast couldn't get the weather for ${city.name}. Try again or choose another city.`}
-              action={{ label: "Try it again", onPress: state.refresh }}
-              secondaryAction={{ label: "Change City", onPress: openCitySearch }}
+              action={{ label: "Try it again", icon: "refresh", onPress: state.refresh }}
+              link={{ label: "Change City", onPress: openCitySearch }}
             />
           )
         ) : (
@@ -105,12 +99,12 @@ export default function HomeScreen() {
   );
 }
 
-/** The city name, the search button and "Current Location · Updated 2:15 PM" under them. */
+/** City name, search button and "Current Location · Updated 2:15 PM" under them. */
 function HomeHeader({ state }: { state: ForecastState }) {
   const colors = useThemeColors();
   const { city } = useSelectedCity();
   const forecast = state.status === "success" ? state.forecast : null;
-  // home-02-loading swaps the location arrow for the refresh icon while the weather loads.
+  // Refresh icon instead of the location arrow while loading
   const loading = state.status === "loading" || (state.status === "success" && state.refreshing);
   const subtitleIcon = loading ? "refresh" : city.isCurrentLocation ? "navigate" : null;
 
@@ -164,7 +158,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.section,
     gap: spacing.section,
   },
-  // Fills the screen so the error message sits in the middle and can still be pulled down.
+  // Fills the screen so the error message is centred and can still be pulled down
   centered: {
     flexGrow: 1,
     justifyContent: "center",

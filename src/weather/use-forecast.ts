@@ -55,6 +55,7 @@ export function useForecast(): ForecastState & { refresh: () => void } {
       });
     return () => controller.abort();
     // Only coordinates, unit and retries change the request so we dont reload when only the city object changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [latitude, longitude, unit, attempt]);
 
   const refresh = () => setAttempt((n) => n + 1);

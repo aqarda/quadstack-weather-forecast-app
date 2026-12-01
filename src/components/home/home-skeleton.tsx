@@ -1,22 +1,23 @@
 import { StyleSheet, View } from "react-native";
 
 import { CARD_WIDTH } from "@/components/home/hourly-forecast";
-import { iconSize, minTouch, radius, spacing, typography, useThemeColors } from "@/theme";
+import { SkeletonBlock } from "@/components/state-views";
+import { iconSize, minTouch, spacing, typography } from "@/theme";
 
 /*
  * Adds up text and icons to keep blank cards same size
  */
 const CURRENT_CARD_HEIGHT =
-  spacing.edge * 2 + 
+  spacing.edge * 2 +
   typography.currentTemp.lineHeight +
   iconSize.large +
-  typography.body.lineHeight + 
+  typography.body.lineHeight +
   spacing.tight * 2 +
   spacing.control * 2 +
   spacing.tight + // divider
   typography.caption.lineHeight +
   spacing.tight +
-  typography.body.lineHeight; 
+  typography.body.lineHeight;
 
 const HOUR_CARD_HEIGHT =
   spacing.edge * 2 +
@@ -34,9 +35,6 @@ const HOUR_CARDS = 6;
  * same places as the current weather, the next 24 hours and the 7 day forecast.
  */
 export function HomeSkeleton() {
-  const colors = useThemeColors();
-  const card = { backgroundColor: colors.surface, borderRadius: radius.card };
-
   return (
     <View
       accessible
@@ -44,13 +42,13 @@ export function HomeSkeleton() {
       accessibilityRole="progressbar"
       style={styles.container}
     >
-      <View style={[card, { height: CURRENT_CARD_HEIGHT }]} />
+      <SkeletonBlock height={CURRENT_CARD_HEIGHT} />
       <View style={styles.hourRow}>
         {Array.from({ length: HOUR_CARDS }, (_, index) => (
-          <View key={index} style={[card, { width: CARD_WIDTH, height: HOUR_CARD_HEIGHT }]} />
+          <SkeletonBlock key={index} width={CARD_WIDTH} height={HOUR_CARD_HEIGHT} />
         ))}
       </View>
-      <View style={[card, { height: DAILY_CARD_HEIGHT }]} />
+      <SkeletonBlock height={DAILY_CARD_HEIGHT} />
     </View>
   );
 }
