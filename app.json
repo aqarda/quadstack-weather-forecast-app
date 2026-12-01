@@ -36,6 +36,12 @@
             "image": "./assets/images/splash-icon-dark.png"
           }
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SkyCast uses your location to show the weather where you are."
+        }
       ]
     ],
     "experiments": {
