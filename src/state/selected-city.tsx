@@ -8,6 +8,8 @@ export type City = {
   country: string;
   latitude: number;
   longitude: number;
+  /** True when this city came from GPS, so Home shows "Current Location" (home-01-loaded). */
+  isCurrentLocation?: boolean;
 };
 
 /**

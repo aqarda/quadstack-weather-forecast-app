@@ -2,6 +2,7 @@ import type { NativeStackHeaderProps } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Divider } from "@/components/divider";
 import { Icon } from "@/components/icon";
 import { minTouch, spacing, typography, useThemeColors } from "@/theme";
 
@@ -32,7 +33,7 @@ export function ScreenHeader({ options, route, back, navigation }: NativeStackHe
           {title}
         </Text>
       </View>
-      <View style={[styles.divider, { backgroundColor: colors.textSecondary }]} />
+      <Divider />
     </View>
   );
 }
@@ -51,8 +52,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginLeft: -spacing.control,
-  },
-  divider: {
-    height: spacing.tight,
   },
 });
