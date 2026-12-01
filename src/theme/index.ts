@@ -1,7 +1,4 @@
-/**
- * SkyCast design tokens, copied from the Figma Foundations page.
- * Every screen should use these values. Don't add one-off colours or font sizes.
- */
+import { DarkTheme, DefaultTheme, type Theme } from "expo-router";
 import { useColorScheme, type TextStyle } from "react-native";
 
 const light = {
@@ -57,10 +54,28 @@ export const radius = {
 
 export const iconSize = { small: 24, large: 48 };
 
-/** Minimum touch target in dp. */
 export const minTouch = 48;
 
 /** Colours for the phone's current light or dark setting. */
 export function useThemeColors(): ThemeColors {
   return useColorScheme() === "dark" ? dark : light;
+}
+
+export const tabBarHeight = 65;
+export function useNavigationTheme(): Theme {
+  const isDark = useColorScheme() === "dark";
+  const palette = isDark ? dark : light;
+  const base = isDark ? DarkTheme : DefaultTheme;
+  return {
+    ...base,
+    colors: {
+      ...base.colors,
+      primary: palette.primary,
+      background: palette.background,
+      card: palette.surface,
+      text: palette.text,
+      border: palette.border,
+      notification: palette.error,
+    },
+  };
 }

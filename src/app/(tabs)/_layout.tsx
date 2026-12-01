@@ -1,72 +1,43 @@
 import { Tabs } from "expo-router";
-import { Text, type ColorValue } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { ColorValue } from "react-native";
 
-import { Icon, type IconName } from "@/components/icon";
-import { typography, useThemeColors } from "@/theme";
+import { Icon } from "@/components/icon";
+import { TabBar } from "@/components/tab-bar";
+import { useThemeColors } from "@/theme";
 
-/** Height of the Figma "Navigation Bar: Horizontal items" component. */
-const TAB_BAR_HEIGHT = 65;
-
-function tabIcon(name: IconName) {
-  // Tint colours are hex strings from the theme.
-  return ({ color }: { color: ColorValue }) => <Icon name={name} color={color as string} />;
-}
-
-function tabLabel(label: string) {
-  return ({ focused, color }: { focused: boolean; color: ColorValue }) => (
-    <Text
-      style={[
-        typography.caption,
-        // Figma marks the selected tab with the action colour and a bold label.
-        {
-          color,
-          fontWeight: focused ? typography.screenTitle.fontWeight : typography.caption.fontWeight,
-        },
-      ]}
-    >
-      {label}
-    </Text>
-  );
-}
+// Tint colours from our tab bar are hex strings from the theme.
+const tint = (color: ColorValue) => color as string;
 
 export default function TabLayout() {
   const colors = useThemeColors();
-  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
+      tabBar={(props) => <TabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopWidth: 0,
-          height: TAB_BAR_HEIGHT + insets.bottom,
-          paddingBottom: insets.bottom,
-        },
         sceneStyle: { backgroundColor: colors.background },
       }}
     >
       <Tabs.Screen
         name="(home)"
-        options={{ title: "Home", tabBarIcon: tabIcon("home"), tabBarLabel: tabLabel("Home") }}
+        options={{
+          title: "Home",
+          tabBarIcon: ({ color }) => <Icon name="home" color={tint(color)} />,
+        }}
       />
       <Tabs.Screen
         name="locations"
         options={{
           title: "Locations",
-          tabBarIcon: tabIcon("location"),
-          tabBarLabel: tabLabel("Locations"),
+          tabBarIcon: ({ color }) => <Icon name="location" color={tint(color)} />,
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: "Settings",
-          tabBarIcon: tabIcon("settings"),
-          tabBarLabel: tabLabel("Settings"),
+          tabBarIcon: ({ color }) => <Icon name="settings" color={tint(color)} />,
         }}
       />
     </Tabs>
