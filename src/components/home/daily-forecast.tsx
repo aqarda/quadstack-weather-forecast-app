@@ -66,7 +66,6 @@ const styles = StyleSheet.create({
     minHeight: minTouch + spacing.control,
     gap: spacing.control,
   },
-  // Fixed widths keep the icons and temperatures lined up from row to row.
   day: {
     width: minTouch + spacing.iconGap,
   },

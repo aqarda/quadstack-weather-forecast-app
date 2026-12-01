@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-/** A city as returned by the Open-Meteo geocoding API. */
+/** city as returned by the Open Meteo API. */
 export type City = {
   name: string;
   region?: string; // admin1, e.g. "Alberta"
@@ -13,7 +13,7 @@ export type City = {
 };
 
 /**
- * Shown until GPS or search picks a city. Calgary matches the Figma mockups.
+ * Shown until GPS or search picks a city.
  * Member 2 (GPS) decides which city shows when the app opens.
  */
 export const DEFAULT_CITY: City = {

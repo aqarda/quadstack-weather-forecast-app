@@ -34,7 +34,7 @@ export type HourlyForecast = {
 };
 
 export type DailyForecast = {
-  /** The city's local date. The first day is today. */
+  /** The city's local date.*/
   date: string;
   max: number;
   min: number;
@@ -44,14 +44,12 @@ export type DailyForecast = {
 export type Forecast = {
   unit: TemperatureUnit;
   current: CurrentWeather;
-  /** The next 24 hours, starting from the current hour. */
   hourly: HourlyForecast[];
-  /** The 7 day forecast, starting from today. */
   daily: DailyForecast[];
 };
 
 /**
- * We use this error to tell Home why the forecast didnt load, so it can show the right Figma screen.
+ * We use this error to tell Home why the forecast didnt load.
  * "offline" shows no internet and "unavailable" shows weather unavailable.
  */
 export class ForecastError extends Error {
@@ -64,7 +62,7 @@ export class ForecastError extends Error {
   }
 }
 
-/** What the Open-Meteo JSON looks like for the fields we ask for in forecastUrl. */
+/** What the Open Meteo JSON looks like for the fields we ask for in forecastUrl. */
 type ApiResponse = {
   current: {
     time: string;
@@ -111,7 +109,6 @@ export function forecastUrl(city: City, unit: TemperatureUnit) {
     // This makes the times come back in the cityss time zone instead of the phones.
     timezone: "auto",
     temperature_unit: unit,
-    // Our Figma mockups show wind in km/h.
     wind_speed_unit: "kmh",
   });
   return `${FORECAST_URL}?${params}`;
@@ -126,8 +123,6 @@ export async function fetchForecast(
   unit: TemperatureUnit,
   signal?: AbortSignal,
 ): Promise<Forecast> {
-  // We use one controller for both cancelling and the timeout, because
-  // AbortSignal.any and AbortSignal.timeout dont work on every React Native engine.
   const controller = new AbortController();
   let timedOut = false;
   const timer = setTimeout(() => {
@@ -141,10 +136,9 @@ export async function fetchForecast(
   try {
     response = await fetch(forecastUrl(city, unit), { signal: controller.signal });
   } catch (error) {
-    // The request was cancelled on purpose (the city changed or the screen closed), so it isnt a real error.
+    // The request was cancelled on purpose, so it isnt a real error.
     if (signal?.aborted) throw error;
     if (timedOut) throw new ForecastError("unavailable", "The weather service took too long.");
-    // fetch only fails like this when the phone has no connection.
     throw new ForecastError("offline", "No internet connection.");
   } finally {
     clearTimeout(timer);

@@ -1,12 +1,11 @@
 /**
- * These functions turn the forecast numbers into the text we show on screen, matching our Figma mockups.
- * Open Meteo already gives us times in the citys local time, so we read the numbers
- * straight from the text. If we used Date, it would switch them to the phones time zone.
+ * functions turn the forecast numbers into text we show on screen.
+ * Open Meteo gives us times in the citys local time, so we read the numbers
+ * straight from the text.
  */
 
-/** Shows a temperature like "-3". We round to a whole degree like the mockups. */
+/** Shows a temperature rounded to a whole degree.*/
 export function formatTemperature(value: number) {
-  // Math.round(-0.4) gives -0, so we change it to a normal 0.
   return `${Math.round(value) || 0}°`;
 }
 
@@ -28,19 +27,17 @@ export function compassDirection(degrees: number) {
   return COMPASS[index];
 }
 
-// Splits a time like "2026-12-01T14:15" into the parts we need for a 12 hour clock.
+// Splits a time like into the parts we need for a 12 hour clock.
 function clock(time: string) {
   const hour = Number(time.slice(11, 13));
   return { hour12: hour % 12 || 12, minutes: time.slice(14, 16), period: hour < 12 ? "AM" : "PM" };
 }
 
-/** For the hourly forecast: "2026-12-01T13:00" becomes "1 PM". */
 export function formatHour(time: string) {
   const { hour12, period } = clock(time);
   return `${hour12} ${period}`;
 }
 
-/** For the "Updated" time: "2026-12-01T14:15" becomes "2:15 PM". */
 export function formatClockTime(time: string) {
   const { hour12, minutes, period } = clock(time);
   return `${hour12}:${minutes} ${period}`;
@@ -63,7 +60,7 @@ function weekday(date: string) {
   return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
 
-/** For the 7 day forecast: "2026-12-02" becomes "Wed". The first row shows "Today". */
+/** For the 7 day forecast. The first row shows "Today". */
 export function formatDay(date: string, index: number) {
   return index === 0 ? "Today" : WEEKDAYS[weekday(date)];
 }

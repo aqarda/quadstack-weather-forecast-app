@@ -23,7 +23,6 @@ type Props = {
   size?: number;
 };
 
-/** Decorative icon. Give the button around it an accessibilityLabel. */
 export function Icon({ name, color, size = iconSize.small }: Props) {
   return (
     <Image

@@ -25,8 +25,8 @@ type Result = {
 };
 
 /**
- * Home uses this hook to get the forecast for the selected city in the users C or F setting.
- * It loads again by itself when the city or unit changes.
+ * uses hook to get forecast for the selected city in the users C or F setting.
+ * It loads again by itself when city or unit changes.
  * Call refresh() for pull to refresh or the "Try again" button.
  */
 export function useForecast(): ForecastState & { refresh: () => void } {
@@ -43,7 +43,7 @@ export function useForecast(): ForecastState & { refresh: () => void } {
     fetchForecast(city, unit, controller.signal)
       .then((forecast) => setResult({ key, attempt, forecast }))
       .catch((error: unknown) => {
-        if (controller.signal.aborted) return; // A newer request replaced this one, so we ignore it.
+        if (controller.signal.aborted) return; // A newer request replaced this one, so its ignored.
         setResult({
           key,
           attempt,
@@ -54,19 +54,19 @@ export function useForecast(): ForecastState & { refresh: () => void } {
         });
       });
     return () => controller.abort();
-    // Only the coordinates, unit and retries change the request, so we don't reload when only the city object changes.
+    // Only coordinates, unit and retries change the request so we dont reload when only the city object changes.
   }, [latitude, longitude, unit, attempt]);
 
   const refresh = () => setAttempt((n) => n + 1);
 
-  // We don't have weather for this city and unit yet.
+  // don't have weather for this city and unit yet.
   if (!result || result.key !== key) return { status: "loading", refresh };
 
   const stale = result.attempt !== attempt;
   if (result.forecast) {
     return { status: "success", forecast: result.forecast, refreshing: stale, refresh };
   }
-  // When the user taps "Try again" after an error, we show the loading screen again.
+  // When user taps "Try again" after an error, we show the loading screen again.
   if (stale) return { status: "loading", refresh };
   return { status: "error", error: result.error!, refresh };
 }

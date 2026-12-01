@@ -21,16 +21,15 @@ const clear = (day: string, night: string): Entry => ({
 const same = (label: string, icon: WeatherIconName): Entry => ({ day: { label, icon } });
 
 /**
- * Open Meteo gives us the weather as a WMO weather code number instead of words.
- * This list turns each code into a label and an icon.
- * The full list of codes is under "Weather variable documentation" on open-meteo.com.
+ * Open Meteo gives the weather as a weather code number instead of words.
+ * list turns each code into a label and an icon.
  */
 const conditions: Record<number, Entry> = {
   0: clear("Sunny", "Clear"),
   1: clear("Mostly Sunny", "Mostly Clear"),
   2: {
     day: { label: "Partly Cloudy", icon: "partly-sunny" },
-    // We don't have a cloud and moon icon in Foundations, and showing the sun at night would look wrong, so we use the cloud.
+    // We don't have a cloud and moon icon in Foundations, so we just use the cloud.
     night: { label: "Partly Cloudy", icon: "cloudy" },
   },
   3: same("Cloudy", "cloudy"),
@@ -60,12 +59,11 @@ const conditions: Record<number, Entry> = {
   99: same("Thunderstorm with Hail", "thunderstorm"),
 };
 
-// Just in case Open Meteo sends a code we dont have in the list.
+// Just in case Open Meteo sends a code we dont have.
 const unknown: WeatherCondition = { label: "Unknown", icon: "cloudy" };
 
 /**
  * Gives back the label and icon for a weather code.
- * Pass isDay = false for night hours so clear skies show the moon. The 7 day rows always use the day icon.
  */
 export function weatherCondition(code: number, isDay = true): WeatherCondition {
   const entry = conditions[code];

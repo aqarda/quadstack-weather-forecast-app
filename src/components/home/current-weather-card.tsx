@@ -9,7 +9,6 @@ import { formatHumidity, formatTemperature, formatWind } from "@/weather/format"
 
 type Props = {
   current: CurrentWeather;
-  /** Todays row from the 7 day forecast, for the high and low. */
   today: DailyForecast;
 };
 
@@ -25,7 +24,7 @@ export function CurrentWeatherCard({ current, today }: Props) {
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface }]}>
-      {/* We read the top part out as one sentence so screen readers dont jump between small pieces. */}
+      {/* We read the top part out as one sentence so screen readers dont jump.*/}
       <View
         accessible
         accessibilityLabel={`${formatTemperature(current.temperature)}, ${condition.label}, high ${high}, low ${low}`}
@@ -57,7 +56,7 @@ export function CurrentWeatherCard({ current, today }: Props) {
 type DetailProps = {
   label: string;
   value: string;
-  /** Foundations only has an icon for humidity (the water drop), so the other two dont get one. */
+  /** Foundations only has an icon for humidity, so the other two dont get one. */
   showWaterIcon?: boolean;
 };
 

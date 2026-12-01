@@ -9,11 +9,11 @@ import { formatHour, formatTemperature } from "@/weather/format";
 /**
  * Every card is the same width so the row lines up, and it fits the widest time.
  */
-const CARD_WIDTH = minTouch + spacing.section;
+export const CARD_WIDTH = minTouch + spacing.section;
 
 /**
- * The Next 24 Hours row on Home. It scrolls sideways through all 24 hours,
- * and each card shows the time, the weather icon and the temperature.
+ * next 24 Hours row on Home. It scrolls sideways through all 24 hours,
+ * each card shows the time, the weather icon and the temperature.
  */
 export function HourlyForecast({ hours }: { hours: Hour[] }) {
   return (
@@ -23,7 +23,6 @@ export function HourlyForecast({ hours }: { hours: Hour[] }) {
       keyExtractor={(hour) => hour.time}
       renderItem={({ item, index }) => <HourCard hour={item} isNow={index === 0} />}
       showsHorizontalScrollIndicator={false}
-      // The row goes all the way to the screen edges but the first card still lines up with the rest of Home.
       style={styles.list}
       contentContainerStyle={styles.content}
     />

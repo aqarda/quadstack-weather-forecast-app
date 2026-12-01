@@ -1,6 +1,5 @@
 /**
- * SkyCast design tokens, copied from the Figma Foundations page.
- * Every screen should use these values. Don't add one-off colours or font sizes.
+ * SkyCast design 
  */
 import { useColorScheme, type TextStyle } from "react-native";
 

@@ -18,13 +18,12 @@ const icons: Record<WeatherIconName, number> = {
 type Props = {
   name: WeatherIconName;
   color: string;
-  /** Use iconSize.large (48) for the current weather and iconSize.small (24) for the hourly and 7 day rows. */
   size?: number;
 };
 
 /**
- * Shows a weather icon in one of our theme colours.
- * It's hidden from screen readers because the label next to it like "Light Snow" already says the same thing.
+ * Shows a weather icon in our theme colours.
+ * hidden from screen readers because the label next to it like "Light Snow" already says the same thing.
  */
 export function WeatherIcon({ name, color, size = iconSize.small }: Props) {
   return (
