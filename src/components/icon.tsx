@@ -4,6 +4,10 @@ import { iconSize } from "@/theme";
 
 /** Outline icons from assets/interface (Ionicons, MIT). */
 const icons = {
+  brand: require("@/assets/brand/skycast-mark.svg"),
+  eye: require("@/assets/interface/eye.svg"),
+  "eye-off": require("@/assets/interface/eye-off.svg"),
+  mail: require("@/assets/interface/mail.svg"),
   "alert-circle": require("@/assets/interface/alert-circle-outline.svg"),
   // Filled version for the big error icon in home-06 and search-05.
   "alert-circle-filled": require("@/assets/interface/alert-circle.svg"),
