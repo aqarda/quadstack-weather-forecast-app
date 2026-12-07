@@ -1,77 +1,78 @@
-Development framework: 
+Development framework:
+
 - React Native
-- Expo 
+- Expo SDK 57
 - TypeScript
-Description:
-    We are building SkyCast with React Native and Expo, using TypeScript as our language. React Native lets us build a working Android app with the JavaScript skills we learned in our Web Development courses. Expo makes setup and testing easier, with the Expo Go app, each team member in our group can run the project on their own phone by scanning a QR code, without setting up Android Studio.
+  Description:
 
-    Our group decided to choose TypeScript over plain JavaScript because TypeScript is a superset of JavaScript. All valid JavaScript is also valid TypeScript, so the learning curve is small. TypeScript adds static type checking, which catches mistakes like passing the wrong kind of data to a function while we are writing the code, before the app ever runs, saving our group from spending a lot of time for debugging. When we run the app, Expo's bundler transforms our TypeScript code into JavaScript, which can then be executed by the phone's JavaScript engine. This conversion is necessary because JavaScript engines do not understand TypeScript-specific syntax, such as type annotations and interfaces. By converting TypeScript into JavaScript, the bundler ensures that the code can run properly on the target platform.
-
-    Flutter is also a strong cross-platform framework, but it uses Dart, a language none of us have learned. React Native lets us build on what we are already being taught and strengthen those skills for mobile development, instead of spending our early sprints learning a new language.
+We are building SkyCast with React Native and Expo. Our group chose React Native because we can use the JavaScript skills we learned in our Web Development courses to build an Android app. We also considered Flutter, which would have meant learning Dart. TypeScript helps us catch mistakes while we write our code. For example, it can flag a city name passed to a weather request that expects a numeric latitude.
 
 Project dependencies:
-Navigation | @react-navigation/native
-           | @react-navigation/botton-tabs
-           | @react-navigation/native-stack
-           | @react-native-screens
-           | @react-native-safe-area-context
-Icons      | @expo/vector-icons
-Styling    | React Native 'StyleSheet'
-Location   | @expo-location
-Backend    | @supabase/supbase-js
-Storage    | @react-native-async-storage/async-storage
-Weather    | Open-Meteo Forecast API / Geocoding API (called with 'fetch')
+Area What we use
+Navigation expo-router, react-native-screens and react-native-safe-area-context
+Icons Ionicons SVGs displayed with expo-image
+Styling React Native’s StyleSheet and our shared theme in src/theme/index.ts
+Location expo-location for foreground permission and the phone’s coordinates
+Backend @supabase/supabase-js for accounts and saved cities
+Device storage @react-native-async-storage/async-storage for the last city. Preferences and sessions use localStorage through expo-sqlite on phones and browser storage on the web.
+Weather and search Open-Meteo Forecast and Geocoding APIs, called with fetch
+
 Description:
-    Dependencies are libraries and services we use so our team doesn't have to build every feature from scratch. For navigation, we use Expo Router, which came included with our Expo project setup. Expo Router uses file-based routing, meaning each file inside the "app/" folder becomes a screen in the app. The exceptions are files such as "_layout.tsx", which define shared layouts like our tab bar instead of a screen. Because of this, we keep reusable components in a separate "components/" folder so they don't accidentally become screens.
-    
-    For weather data, our team chose the Open-Meteo Forecast API because it is free for non-commercial use and don't require an API key. Since Open-Meteo is an external API that we call using "fetch", it doesn't need to be installed as a package. Open-Meteo's license requires credit, so SkyCast will display "Weather data by Open-Meteo.com" wherever weather data is shown.
-    
-    We use "expo-location" to get the phone's current location through GPS so SkyCast can show the weather where the user is, which requires the user's permission. The Supabase client library then connects the app to our group Supabase project, which provides our PostgreSQL database and user authentication. AsyncStorage saves small, non-sensitive data on the device, such as the user's saved cities and personalized settings.
-    
-    For styling, we use React Native's built-in "StyleSheet", which is similar to the CSS we already know from our web development courses. 
+
+When someone searches for a city, the Geocoding API returns matching places with their regions, countries and coordinates. When they choose a result, we send its coordinates to the Forecast API. We credit Open-Meteo on Home and About. Our shared buttons, dialogs and message bars live in src/components/ and use the colours and text styles from Figma in light and dark mode.
 
 Target Devices:
-- Android phones
-- Portrait mode only
-- Tested on the Android Studio emulator and on Android phones using Expo Go
-Description:
-    The course requires the program to run in a Android devices, and we are keeping it as portrait display only.
+
+- Android phones in portrait mode
+- Android Studio emulator, a phone running a compatible version of Expo Go, and a web preview for development
+  Description:
+
+Our course target is Android. We set the orientation in app.json. The web preview helps us check screens during development. We plan to test all four flows on an Android phone before we submit the APK.
 
 Navigation strategy: Tabbed and Stacked navigation
-- Home: current weather, hourly forecast and 7-day forecast
-- Locations: search, save and switch between cities
-- Settings: temperature units, account and app info
+Tab What the user can do
+Home See current conditions, the next 24 hours and a seven-day forecast. Pull down to refresh or retry after a connection error.
+Locations Search for a city, save it, or tap a saved city to open its forecast on Home.
+Settings Change °C/°F, manage location access, sign in or register, and open Account or About.
+
 Description:
-    Main screens will be Home (Current weather, hourly forecast, 7 day forecast), Location(Search for other locations, save, and swap between them), and Settings (Celsius vs Fahrenheit, app permissions, account information)
 
-    Navigation isnt fully decided yet but we will use tab navigation for the most part with those 3 main sections. We can include stack navigation for additional pages for account settings or more detailed weather information, this helps the app layout be simple but efficient.
+Expo Router builds our screens from files in src/app/. The bottom tabs are defined in src/app/(tabs)/\_layout.tsx. Each tab has its own stack so a user can open a page and go back. The Settings stack contains Settings, Sign In, Register, Check your email, Account and About.
 
-Hardware integrations
-- GPS: shows weather for the user's current location
-- If location permission is denied, the app shows a saved city or asks the user to search for one
+The root layout in src/app/\_layout.tsx shares the account session, selected city, temperature unit and saved-city actions across the tabs. If someone switches Calgary from °C to °F in Settings, Home requests Calgary’s forecast in Fahrenheit. The current, hourly and daily temperatures all use that choice.
+
+Hardware integrations:
+
 Description:
-    We will use the devices location to show the weather information for current location. The app will request for permission to take their location, if granted it will take the area and request the weather data from the API. If the user denies permission, the app will let them manually search.
 
-Database
-- Supabase (PostgreSQL) stores saved cities for signed-in users
-- Weather data is not stored. It is always loaded fresh from the API
-Description: 
-    Our team selected Supabase to save cities for users who want to make an account, Supabase has database functionality without needing us to make and keep a separate backend server. an important note is that we wont be keeping weather information directly in the database. we will be retrieving updated weather information from our weather API.
+SkyCast first checks for the last city selected on the device. If it was the phone’s location and location access is on, we try to update it. On a fresh installation, we ask for permission to use the phone’s location. If access is off, permission is denied or GPS fails, we can use the signed-in user’s most recently saved city when one is available. Otherwise, Choose a city lets the user search manually.
 
-Authentication
-- Supabase Auth with email and password
-- The app can be used without an account
-- Signing in lets users keep their saved cities on any device
-- API keys are kept in a .env file that is not uploaded to GitHub
+Database:
+
 Description:
-    We chose to use supabase to allow users to create and sign into their own account with an email and password. This will be an optional feature so users can check the weather without having to make any account. People who do sign in will have access to saved locations of their choice.
 
-    Supabase works well with out planned database and makes authentication easier for us.
+We store each account’s saved cities in Supabase PostgreSQL. Each row in public.saved_cities contains the user ID, city name, optional region, country, coordinates and the time it was saved. The primary key is (user_id, latitude, longitude). Two people can both save Calgary, and each gets one entry in their own list. Row Level Security checks auth.uid() against user_id. The schema and policies are in supabase/saved_cities.sql. The database permits owners to delete their rows. The remove button on Locations is still pending.
 
-AI Features
+The last selected city, temperature unit and location preference stay on the device. A user can set one phone to Fahrenheit and still see the same saved cities when they sign in on another phone. Forecasts stay in memory and are fetched again when the city or unit changes, or when the user refreshes.
+
+Authentication:
+
 Description:
-    No AI features are planned right now
-    
-    We dont have anything to implement at the current stage because our main purpose is just the accurate weather information from the external API, Our core features can all be implemented without any AI features. Adding something just for the sake of having an AI feature would complicate the project for no reason. 
-    
-    If we need to add AI functionality later on in the project we will come together as a group to brainstorm different ways to implement.
+
+Guests can search and check the weather. src/state/account.tsx shares the Supabase session through useAccount(). The saved-cities code reads session?.user.id to associate each city with the person who signed in.
+
+When a guest taps Save city, SkyCast remembers the city and opens Sign in to save cities. They can sign in, register or choose Not now. SkyCast opens Check your email when Supabase accepts a registration without starting a session. Supabase handles email delivery. The user follows the confirmation link, returns to SkyCast and taps Go to sign in.
+
+After sign-in, SkyCast saves the original city and returns to the screen where the user started, including the original search results. A network failure shows Can’t connect. If the save fails after sign-in, the message tells the user to tap Save city again. Signing out ends the session on that device and keeps the saved cities in the account.
+
+Supabase setup for our team:
+
+1. Open the shared SkyCast project. In Authentication, enable email/password sign-ups and Confirm email for the verification flow. Set the confirmation landing page under URL Configuration.
+2. Each teammate puts EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in their own .env.local beside package.json, then restarts Expo. The client in src/api/supabase.ts also accepts the legacy EXPO_PUBLIC_SUPABASE_ANON_KEY. Git ignores the local file.
+3. For a new database, run supabase/saved_cities.sql in the SQL Editor. If the team already created the table in the dashboard, compare its columns, primary key and policies with the script.
+4. Use a confirmed, team-controlled account for the sign-in demo. To test registration with Supabase’s default sender, use a new SkyCast login whose email is already on the Supabase organization’s team. For other addresses, configure custom SMTP in the project. If a confirmation email fails to arrive, check the Auth logs for that sign-up. Supabase email delivery
+   AI Features:
+
+Description:
+
+We use Open-Meteo for forecasts and city search. We have no user-facing AI features planned for this phase.
