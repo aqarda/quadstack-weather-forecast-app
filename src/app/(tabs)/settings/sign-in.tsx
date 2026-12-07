@@ -1,11 +1,5 @@
-import { PlaceholderScreen } from "@/components/placeholder-screen";
+import { AuthForm } from "@/components/auth-form";
 
 export default function SignInScreen() {
-  return (
-    <PlaceholderScreen
-      figma="settings-03-sign-in"
-      owner="Member 4"
-      links={[{ label: "Register", href: "/settings/register" }]}
-    />
-  );
+  return <AuthForm mode="sign-in" />;
 }
