@@ -12,8 +12,8 @@ export default function LocationsStackLayout() {
   return (
     <Stack screenOptions={stackScreenOptions(colors)}>
       <Stack.Screen name="index" options={{ title: "Locations" }} />
-      <Stack.Screen name="city-search" options={{ title: "Search for a city" }} />
-      <Stack.Screen name="search-results" options={{ title: "Search results" }} />
+      <Stack.Screen name="city-search" options={{ title: "Search for a City" }} />
+      <Stack.Screen name="search-results" options={{ title: "Search Results" }} />
     </Stack>
   );
 }
