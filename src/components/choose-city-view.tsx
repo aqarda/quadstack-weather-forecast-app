@@ -1,36 +1,42 @@
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
-import { AppState, Linking, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { AppState, Linking, Platform, StyleSheet, View } from "react-native";
 
 import { MessageView } from "@/components/state-views";
-import { locateCurrentCity } from "@/location/current-location";
 import { useMyLocation } from "@/location/use-my-location";
-import { useSelectedCity } from "@/state/selected-city";
+
 export function ChooseCityView() {
-  const { setCity } = useSelectedCity();
+  const returningFromSettings = useRef(false);
   const { locate, locating } = useMyLocation();
-  // "failed" means location is allowed but the phone couldn't find where it is.
   const [problem, setProblem] = useState<"off" | "failed">("off");
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", async (state) => {
-      if (state !== "active") return;
-      const result = await locateCurrentCity({ askPermission: false });
-      if (result.status === "found") setCity(result.city);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active" || !returningFromSettings.current) return;
+      returningFromSettings.current = false;
+      void locate(false);
     });
+
     return () => subscription.remove();
-  }, [setCity]);
+  }, [locate]);
 
   async function turnOnLocation() {
     const result = await locate();
+
     if (result.status === "denied") {
       setProblem("off");
-      if (!result.canAskAgain) Linking.openSettings();
+
+      if (!result.canAskAgain && Platform.OS !== "web") {
+        returningFromSettings.current = true;
+        await Linking.openSettings().catch(() => {
+          returningFromSettings.current = false;
+        });
+      }
     } else if (result.status === "failed") {
       setProblem("failed");
     }
-    // "found" sets the city, and Home switches to the weather by itself.
   }
+
   return (
     <View style={styles.screen}>
       <MessageView
@@ -44,7 +50,8 @@ export function ChooseCityView() {
         action={{
           label: "Search for a city",
           icon: "search",
-          onPress: () => router.navigate("/locations/city-search", { withAnchor: true }),
+          onPress: () =>
+            router.navigate("/locations/city-search", { withAnchor: true }),
         }}
         link={{
           label: locating
@@ -62,7 +69,5 @@ export function ChooseCityView() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-  },
+  screen: { flex: 1 },
 });

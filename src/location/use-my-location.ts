@@ -1,22 +1,22 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
-import { locateCurrentCity, type LocateResult } from "@/location/current-location";
 import { useSelectedCity } from "@/state/selected-city";
 
 export function useMyLocation() {
-  const { setCity } = useSelectedCity();
+  const { requestLocation } = useSelectedCity();
   const [locating, setLocating] = useState(false);
 
-  async function locate(): Promise<LocateResult> {
-    setLocating(true);
-    try {
-      const result = await locateCurrentCity({ askPermission: true });
-      if (result.status === "found") setCity(result.city);
-      return result;
-    } finally {
-      setLocating(false);
-    }
-  }
+  const locate = useCallback(
+    async (askPermission = true) => {
+      setLocating(true);
+      try {
+        return await requestLocation(askPermission);
+      } finally {
+        setLocating(false);
+      }
+    },
+    [requestLocation],
+  );
 
   return { locate, locating };
 }

@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet } from "react-native";
 
@@ -8,28 +8,36 @@ import { CitySearchField } from "@/components/city-search-field";
 import { spacing } from "@/theme";
 
 export default function CitySearchScreen() {
-  const [name, setName] = useState("");
+  const params = useLocalSearchParams<{ name?: string }>();
+  const [name, setName] = useState(params.name ?? "");
   const [error, setError] = useState<string | undefined>();
 
   function search() {
     const trimmed = name.trim();
+
     if (trimmed.length < MIN_SEARCH_LENGTH) {
       setError(`Enter a city name (at least ${MIN_SEARCH_LENGTH} letters)`);
       return;
     }
+
     setError(undefined);
-    // push keeps this screen underneath, so Back on the results comes here with the name still typed.
-    router.push({ pathname: "/locations/search-results", params: { name: trimmed } });
+    router.push({
+      pathname: "/locations/search-results",
+      params: { name: trimmed },
+    });
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentContainerStyle={styles.page}
+      keyboardShouldPersistTaps="handled"
+    >
       <CitySearchField
         value={name}
         onChangeText={(text) => {
           setName(text);
-          // Take the red message away once they've typed enough.
-          if (error && text.trim().length >= MIN_SEARCH_LENGTH) setError(undefined);
+          if (error && text.trim().length >= MIN_SEARCH_LENGTH)
+            setError(undefined);
         }}
         helper={`Type at least ${MIN_SEARCH_LENGTH} letters`}
         error={error}
