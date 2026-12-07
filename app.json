@@ -42,7 +42,8 @@
         {
           "locationWhenInUsePermission": "SkyCast uses your location to show the weather where you are."
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
