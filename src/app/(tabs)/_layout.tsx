@@ -5,7 +5,6 @@ import { Icon } from "@/components/icon";
 import { TabBar } from "@/components/tab-bar";
 import { useThemeColors } from "@/theme";
 
-// Tint colours from our tab bar are hex strings from the theme.
 const tint = (color: ColorValue) => color as string;
 
 export default function TabLayout() {
@@ -30,14 +29,18 @@ export default function TabLayout() {
         name="locations"
         options={{
           title: "Locations",
-          tabBarIcon: ({ color }) => <Icon name="location" color={tint(color)} />,
+          tabBarIcon: ({ color }) => (
+            <Icon name="location" color={tint(color)} />
+          ),
         }}
       />
       <Tabs.Screen
         name="settings"
         options={{
           title: "Settings",
-          tabBarIcon: ({ color }) => <Icon name="settings" color={tint(color)} />,
+          tabBarIcon: ({ color }) => (
+            <Icon name="settings" color={tint(color)} />
+          ),
         }}
       />
     </Tabs>

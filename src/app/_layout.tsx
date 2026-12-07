@@ -1,6 +1,8 @@
 import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
+import { AccountProvider } from "@/state/account";
+import { CityActionsProvider } from "@/state/city-actions";
 import { SelectedCityProvider } from "@/state/selected-city";
 import { TemperatureUnitProvider } from "@/state/temperature-unit";
 import { useNavigationTheme } from "@/theme";
@@ -9,16 +11,18 @@ export default function RootLayout() {
   const navigationTheme = useNavigationTheme();
 
   return (
-    // Our colours for the navigation, so light and dark mode both match the Figma palette.
     <ThemeProvider value={navigationTheme}>
-      <TemperatureUnitProvider>
-        <SelectedCityProvider>
-          <Stack screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="(tabs)" />
-          </Stack>
-        </SelectedCityProvider>
-      </TemperatureUnitProvider>
-      {/* auto picks dark status bar icons in light mode and light icons in dark mode. */}
+      <AccountProvider>
+        <TemperatureUnitProvider>
+          <SelectedCityProvider>
+            <CityActionsProvider>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" />
+              </Stack>
+            </CityActionsProvider>
+          </SelectedCityProvider>
+        </TemperatureUnitProvider>
+      </AccountProvider>
       <StatusBar style="auto" />
     </ThemeProvider>
   );
