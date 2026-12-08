@@ -1,7 +1,9 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
+import { Alert } from "react-native";
 
 import { Action, Body, Heading, Page } from "@/components/account-ui";
+import { LocationWeatherRow } from "@/components/location-weather-row";
 import { SaveCityButton } from "@/components/save-city-button";
 import { useAccount } from "@/state/account";
 import { useCityActions } from "@/state/city-actions";
@@ -11,7 +13,8 @@ export default function LocationsScreen() {
   const { session, ready } = useAccount();
   const { city, startup } = useSelectedCity();
   const selectCity = useSelectCity();
-  const { savedList, refreshSavedCities } = useCityActions();
+
+  const { savedList, refreshSavedCities, removeCity } = useCityActions();
 
   useFocusEffect(
     useCallback(() => {
@@ -19,15 +22,38 @@ export default function LocationsScreen() {
     }, [refreshSavedCities]),
   );
 
+  function confirmRemove(cityToRemove: typeof city) {
+    Alert.alert(
+      "Remove saved city?",
+      `Are you sure you want to remove ${cityToRemove.name} from your saved cities?`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Remove",
+          style: "destructive",
+          onPress: () => {
+            void removeCity(cityToRemove).catch(() => undefined);
+          },
+        },
+      ],
+    );
+  }
+
   return (
     <Page>
       <Heading>Current city</Heading>
 
       {startup === "ready" ? (
         <>
-          <Body>
-            {[city.name, city.region, city.country].filter(Boolean).join(", ")}
-          </Body>
+          <LocationWeatherRow
+            city={city}
+            current
+            onPress={() => selectCity(city)}
+          />
+
           <SaveCityButton city={city} origin="/locations" />
         </>
       ) : (
@@ -45,6 +71,7 @@ export default function LocationsScreen() {
       />
 
       <Heading>Saved cities</Heading>
+
       {!ready ? (
         <Body>Loading account…</Body>
       ) : !session ? (
@@ -62,13 +89,11 @@ export default function LocationsScreen() {
         </Body>
       ) : (
         savedList.cities.map((saved) => (
-          <Action
-            secondary
+          <LocationWeatherRow
             key={`${saved.latitude},${saved.longitude}`}
-            label={[saved.name, saved.region, saved.country]
-              .filter(Boolean)
-              .join(", ")}
+            city={saved}
             onPress={() => selectCity(saved)}
+            onRemove={() => confirmRemove(saved)}
           />
         ))
       )}

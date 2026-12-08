@@ -41,3 +41,14 @@ export async function loadSavedCities(userId: string): Promise<City[]> {
     region: row.region ?? undefined,
   }));
 }
+
+export async function removeSavedCity(city: City, userId: string) {
+  const { error } = await getClient()
+    .from("saved_cities")
+    .delete()
+    .eq("user_id", userId)
+    .eq("latitude", city.latitude)
+    .eq("longitude", city.longitude);
+
+  if (error) throw error;
+}
