@@ -55,7 +55,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       else void client.auth.stopAutoRefresh();
     };
 
-    refresh(AppState.currentState);
+    refresh(AppState.currentState ?? "unknown");
     const listener = AppState.addEventListener("change", refresh);
 
     return () => {

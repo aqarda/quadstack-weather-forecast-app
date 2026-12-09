@@ -1,5 +1,5 @@
 import { useState, type Ref } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
 
 import { Icon } from "@/components/icon";
 import { minTouch, radius, spacing, typography, useThemeColors } from "@/theme";
@@ -11,7 +11,7 @@ type Props = Omit<TextInputProps, "style" | "value" | "onChangeText"> & {
   helper: string;
   /** Red message that replaces the hint. */
   error?: string;
-  ref?: Ref<TextInput>;
+  ref?: Ref<TextInputInstance>;
 };
 
 export function CitySearchField({ value, onChangeText, helper, error, ref, ...inputProps }: Props) {

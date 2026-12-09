@@ -8,7 +8,7 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
 
 const INDICATOR_WIDTH = 32;
 const INDICATOR_HEIGHT = 3;
-export function TabBar({ state, descriptors, navigation, insets }: TabBarProps) {
+export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: TabBarProps) {
   const colors = useThemeColors();
 
   return (
@@ -30,14 +30,14 @@ export function TabBar({ state, descriptors, navigation, insets }: TabBarProps) 
         const label = options.title ?? route.name;
 
         const onPress = () => {
-          const event = navigation.emit({
+          const event = emitter.emit({
             type: "tabPress",
             target: route.key,
             canPreventDefault: true,
           });
           // Tapping the tab you're already on is handled by its stack (it goes back to the first screen).
           if (!focused && !event.defaultPrevented) {
-            navigation.navigate(route.name, route.params);
+            navigateToTab(route.key);
           }
         };
 
@@ -45,9 +45,9 @@ export function TabBar({ state, descriptors, navigation, insets }: TabBarProps) 
           <Pressable
             key={route.key}
             onPress={onPress}
-            onLongPress={() => navigation.emit({ type: "tabLongPress", target: route.key })}
+            onLongPress={() => emitter.emit({ type: "tabLongPress", target: route.key })}
             accessibilityRole="tab"
-            accessibilityState={{ selected: focused }}
+            aria-selected={focused}
             accessibilityLabel={label}
             style={styles.item}
           >
