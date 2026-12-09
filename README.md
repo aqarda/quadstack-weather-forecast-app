@@ -8,7 +8,7 @@ SkyCast is an Android weather app built by team QuadStack for CPRG 303 (Mobile D
 |---|---|---|
 | Member 1: Fernando Lopez-Areal Serrano | @VrisAEP | Navigation, weather API and icons, Home screen and states, app name, icon and splash, final build and submission |
 | Member 2: Leandro Loyao | @aqarda | City search (Open-Meteo Geocoding), GPS and start-up city, Search for a City, Search Results and Choose a City screens, shared loading/error/empty views, theme, dark mode and tab bar, AI-usage log and Design Standards |
-| Member 3: Jabin Unger | @Jabinunger | [fill in] |
+| Member 3: Jabin Unger | @Jabinunger | Supabase saved cities back end, management, and API. Weather preview, and Locations screen. |
 | Member 4: Ahamid Adam | @Ahamidadam | Supabase setup, sign-in, registration, account and Settings screens, saved cities, °C/°F preference, Expo SDK 58 upgrade |
 
 Kanban board: https://github.com/users/aqarda/projects/2
