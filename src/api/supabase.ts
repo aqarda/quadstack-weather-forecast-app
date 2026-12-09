@@ -6,7 +6,8 @@ import { Platform } from "react-native";
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
 const key =
   process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
-  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+  process.env.EXPO_PUBLIC_SUPABASE_KEY?.trim();
 
 // Create one Supabase client so screens can share the same sign-in session.
 function connect() {
