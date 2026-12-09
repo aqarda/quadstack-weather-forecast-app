@@ -26,7 +26,7 @@ export default function HomeStackLayout() {
     <Stack screenOptions={stackScreenOptions(colors)}>
       {/* Home shows the city name as its title, so it has no header. */}
       <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="choose-city" options={{ title: "Choose a city" }} />
+      <Stack.Screen name="choose-city" options={{ title: "Choose a City" }} />
     </Stack>
   );
 }
