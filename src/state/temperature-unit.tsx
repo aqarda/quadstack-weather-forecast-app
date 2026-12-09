@@ -1,30 +1,33 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 
-/** named the same as Open Meteos temperature_unit values, so we can send them straight to the API. */
+import { useDevicePreference } from "@/state/device-preference";
+
 export type TemperatureUnit = "celsius" | "fahrenheit";
 
-type TemperatureUnitContextValue = {
+type UnitState = {
   unit: TemperatureUnit;
-  setUnit: (unit: TemperatureUnit) => void;
+  setUnit: (value: TemperatureUnit) => void;
 };
 
-const TemperatureUnitContext = createContext<TemperatureUnitContextValue | null>(null);
+const UnitContext = createContext<UnitState | null>(null);
 
-/**
- * Keeps track of C or F setting for the whole app. Home loads the forecast again when changed.
- * TODO (Member 4): add the switch on the Settings screen and save the choice on the phone.
- */
 export function TemperatureUnitProvider({ children }: { children: ReactNode }) {
-  const [unit, setUnit] = useState<TemperatureUnit>("celsius");
+  const [value, setUnit] = useDevicePreference(
+    "skycast.temperature-unit",
+    "celsius",
+  );
+
+  const unit = value === "fahrenheit" ? "fahrenheit" : "celsius";
+
   return (
-    <TemperatureUnitContext.Provider value={{ unit, setUnit }}>
+    <UnitContext.Provider value={{ unit, setUnit }}>
       {children}
-    </TemperatureUnitContext.Provider>
+    </UnitContext.Provider>
   );
 }
 
 export function useTemperatureUnit() {
-  const value = useContext(TemperatureUnitContext);
-  if (!value) throw new Error("useTemperatureUnit must be used inside TemperatureUnitProvider");
+  const value = useContext(UnitContext);
+  if (!value) throw new Error("useTemperatureUnit requires TemperatureUnitProvider");
   return value;
 }
