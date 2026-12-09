@@ -9,7 +9,7 @@ Member 2: Leandro Loyao	@aqarda	[fill in]
 Member 3: Jabin Unger	@Jabinunger	[fill in]
 Member 4: Ahamid Adam	@Ahamidadam	[fill in]
 
-Kanban board: [link to the GitHub Project]
+Kanban board: https://github.com/aqarda/quadstack-weather-forecast-app/projects
 
 Features
 Home: current temperature, conditions, humidity, the next 24 hours and a 7-day forecast. Includes loading, offline and "weather unavailable" states, plus pull to refresh.
