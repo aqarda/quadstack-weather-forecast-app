@@ -9,7 +9,12 @@ import {
   type ReactNode,
 } from "react";
 
-import { loadSavedCities, saveCity as storeCity } from "@/api/saved-cities";
+import {
+  loadSavedCities,
+  removeSavedCity,
+  saveCity as storeCity,
+} from "@/api/saved-cities";
+
 import { accountError } from "@/api/supabase";
 import { ConfirmDialog } from "@/components/account-ui";
 import { useAccount } from "@/state/account";
@@ -29,6 +34,7 @@ type SavedList =
 
 export type CityActions = {
   saveCity: (city: City, origin?: SaveOrigin, searchName?: string) => void;
+  removeCity: (city: City) => Promise<void>;
   isSaved: (city: City) => boolean;
   saving: boolean;
   savedList: SavedList | null;
@@ -111,6 +117,24 @@ export function CityActionsProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  async function removeCity(city: City) {
+    if (!ready || !userId || writing.current) return;
+
+    writing.current = true;
+    setSaving(true);
+
+    try {
+      await removeSavedCity(city, userId);
+      notify(`${city.name} removed from saved cities.`);
+      refreshSavedCities();
+    } catch (error) {
+      notify(accountError(error));
+    } finally {
+      writing.current = false;
+      setSaving(false);
+    }
+  }
+
   function openAuth(pathname: "/settings/sign-in" | "/settings/register") {
     if (!pending) return;
 
@@ -126,9 +150,17 @@ export function CityActionsProvider({ children }: { children: ReactNode }) {
 
   return (
     <CityActionsContext.Provider
-      value={{ saveCity, isSaved, saving, savedList, refreshSavedCities }}
+      value={{
+        saveCity,
+        removeCity,
+        isSaved,
+        saving,
+        savedList,
+        refreshSavedCities,
+      }}
     >
       {children}
+
       <ConfirmDialog
         visible={pending !== null}
         title="Sign in to save cities"

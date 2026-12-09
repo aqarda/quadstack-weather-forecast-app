@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { fetchForecast, ForecastError, type Forecast } from "@/api/open-meteo";
-import { useSelectedCity } from "@/state/selected-city";
+import { useSelectedCity, type City } from "@/state/selected-city";
 import { useTemperatureUnit } from "@/state/temperature-unit";
 
 export type ForecastState =
@@ -12,25 +12,33 @@ export type ForecastState =
 type Result = {
   key: string;
   attempt: number;
-  forecast?: Forecast;
-  error?: ForecastError;
-};
+} & ({ forecast: Forecast } | { error: ForecastError });
 
-export function useForecast(): ForecastState & { refresh: () => void } {
+// Home follows the selected city. A saved row requests its own city's forecast.
+export function useForecast() {
   const { city } = useSelectedCity();
+  return useCityForecast(city);
+}
+
+export function useCityForecast(
+  city: City,
+): ForecastState & { refresh: () => void } {
   const { unit } = useTemperatureUnit();
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
 
-  const { latitude, longitude } = city;
+  const { name, country, latitude, longitude } = city;
   const key = `${latitude},${longitude},${unit}`;
 
   useEffect(() => {
     const controller = new AbortController();
+    const location = { name, country, latitude, longitude };
 
-    fetchForecast(city, unit, controller.signal)
+    fetchForecast(location, unit, controller.signal)
       .then((forecast) => {
-        if (!controller.signal.aborted) setResult({ key, attempt, forecast });
+        if (!controller.signal.aborted) {
+          setResult({ key, attempt, forecast });
+        }
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
@@ -49,17 +57,17 @@ export function useForecast(): ForecastState & { refresh: () => void } {
       });
 
     return () => controller.abort();
-    // Only coordinates, unit and retries change the request.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [latitude, longitude, unit, attempt]);
+  }, [attempt, key, name, country, latitude, longitude, unit]);
 
   const refresh = () => setAttempt((n) => n + 1);
 
-  if (!result || result.key !== key) return { status: "loading", refresh };
+  if (!result || result.key !== key) {
+    return { status: "loading", refresh };
+  }
 
   const stale = result.attempt !== attempt;
 
-  if (result.forecast) {
+  if ("forecast" in result) {
     return {
       status: "success",
       forecast: result.forecast,
@@ -70,5 +78,5 @@ export function useForecast(): ForecastState & { refresh: () => void } {
 
   if (stale) return { status: "loading", refresh };
 
-  return { status: "error", error: result.error!, refresh };
+  return { status: "error", error: result.error, refresh };
 }

@@ -1,5 +1,6 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { Action, Body, Heading, Page } from "@/components/account-ui";
 import { SaveCityButton } from "@/components/save-city-button";
@@ -11,7 +12,9 @@ export default function LocationsScreen() {
   const { session, ready } = useAccount();
   const { city, startup } = useSelectedCity();
   const selectCity = useSelectCity();
-  const { savedList, refreshSavedCities } = useCityActions();
+
+  const { savedList, refreshSavedCities, removeCity, saving } =
+    useCityActions();
 
   useFocusEffect(
     useCallback(() => {
@@ -28,6 +31,7 @@ export default function LocationsScreen() {
           <Body>
             {[city.name, city.region, city.country].filter(Boolean).join(", ")}
           </Body>
+
           <SaveCityButton city={city} origin="/locations" />
         </>
       ) : (
@@ -45,6 +49,7 @@ export default function LocationsScreen() {
       />
 
       <Heading>Saved cities</Heading>
+
       {!ready ? (
         <Body>Loading account…</Body>
       ) : !session ? (
@@ -54,6 +59,7 @@ export default function LocationsScreen() {
       ) : savedList.error !== undefined ? (
         <>
           <Body>{savedList.error}</Body>
+
           <Action label="Try again" onPress={refreshSavedCities} />
         </>
       ) : savedList.cities.length === 0 ? (
@@ -62,16 +68,44 @@ export default function LocationsScreen() {
         </Body>
       ) : (
         savedList.cities.map((saved) => (
-          <Action
-            secondary
+          <View
             key={`${saved.latitude},${saved.longitude}`}
-            label={[saved.name, saved.region, saved.country]
-              .filter(Boolean)
-              .join(", ")}
-            onPress={() => selectCity(saved)}
-          />
+            style={styles.cityRow}
+          >
+            <View style={styles.cityButton}>
+              <Action
+                secondary
+                label={[saved.name, saved.region, saved.country]
+                  .filter(Boolean)
+                  .join(", ")}
+                onPress={() => selectCity(saved)}
+              />
+            </View>
+
+            <Action
+              secondary
+              label="Remove"
+              onPress={() => {
+                if (!saving) {
+                  void removeCity(saved);
+                }
+              }}
+            />
+          </View>
         ))
       )}
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  cityRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 8,
+  },
+  cityButton: {
+    flex: 1,
+  },
+});
